@@ -39,7 +39,7 @@ After that we must start up our RGB-D sensor
 
 `roslaunch turtlebot_bringup 3dsensor.launch`
 
-Now that everything is running proceed to the directory containing the cops and robbers node
+Now that everything is running, in a new window proceed to the directory containing the cops and robbers node
 
 `cd ~/cops-and-robbers/catkin_ws/src/cops_robbers/src/`
 
