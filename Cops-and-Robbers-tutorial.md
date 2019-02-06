@@ -35,7 +35,7 @@ Secondly we need to have a running turtlebot instance
 
 `roslaunch turtlebot_bringup minimal.launch`
 
-After that we must start up our camera
+After that we must start up our RGB-D sensor
 
 `roslaunch turtlebot_bringup 3dsensor.launch`
 
