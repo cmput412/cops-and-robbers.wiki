@@ -3,7 +3,7 @@ _Cops and Robbers_ is a dual functioning node where the turtlebot can either be 
 
 
 # 2. Pre-requisites
-Required: Kobuki Turtlebot, Logitech wireless controller, rgb 
+Required: Kobuki Turtlebot, Logitech wireless controller, RGB-D sensor 
 
 First, make sure you have ROS kinetic installed on your machine, follow the [tutorial](http://wiki.ros.org/kinetic/Installation) on ROS wiki.
 
