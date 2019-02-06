@@ -1,1 +1,1 @@
-[Cops and Robbers tutorial]()
+[Cops and Robbers tutorial](https://github.com/cmput412/cops-and-robbers/wiki/Cops-and-Robbers-tutorial)
