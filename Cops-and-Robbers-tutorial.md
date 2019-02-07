@@ -58,20 +58,21 @@ The core execution code is below:
 
 ```python
 while not rospy.is_shutdown():
-            if self.stop:
-                self.stop = 0
-                return 'Sleep'
-            # Check movement thresholds
-            if self.minimum_range != None:
-                if ( self.follow_distance - self.follow_distance_err ) > self.minimum_range: #Too close to followed object
+    if self.stop:
+    self.stop = 0
+    return 'Sleep'
+
+    # Check movement thresholds
+    if self.minimum_range != None:
+        if ( self.follow_distance - self.follow_distance_err ) > self.minimum_range: #Too close to followed object
       
-                    # Compute the linear component of the movement
-                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #negative speed as the desired minimum following range is less than the current distance
+            # Compute the linear component of the movement
+            self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #negative speed as the desired minimum following range is less than the current distance
 
-                elif ( self.follow_distance + self.follow_distance_err ) < self.minimum_range: # too close
-                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #positive
+        elif ( self.follow_distance + self.follow_distance_err ) < self.minimum_range: # too close
+            self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #positive
 
-                self.twist.angular.z =  self.followed_angle * self.angular_scale #compute angular speed, simply the angle of the tracked robot away from center in radians times some scarlar
+        self.twist.angular.z =  self.followed_angle * self.angular_scale #compute angular speed, simply the angle of the tracked robot away from center in radians times some scalar
              
             #Publish the movement command
             self.vel_pub.publish(self.twist)
@@ -93,26 +94,26 @@ def laser_callback(self,msg):
 
 The first block of code is self-explanatory. Most of the relevant computation takes place in the process_scan method. 
 ```python
- def process_scan(self, scan, angle_min, angle_max, angle_increment):
-        """Sets angle of tracked object, as well as range of followed object"""
+def process_scan(self, scan, angle_min, angle_max, angle_increment):
+    """Sets angle of tracked object, as well as range of followed object"""
 
-        minimum_range = 10000 # arbitray big number
-        scan = list(scan)
-        counter = 0 #position of minimum point within array
+    minimum_range = 10000 # arbitray big number
+    scan = list(scan)
+    counter = 0 #position of minimum point within array
 
-        #find minimum range point
-        for i in range(len(scan)):
-            if scan[i] < minimum_range and (not math.isnan(scan[i])) :
-                minimum_range = scan[i]
-                counter = i
+    #find minimum range point
+    for i in range(len(scan)):
+        if scan[i] < minimum_range and (not math.isnan(scan[i])) :
+            minimum_range = scan[i]
+            counter = i
 
-        #next check if this is the robot to be followed
-        size, objStart_ind, objEnd_ind  =  self.obj_point_range(minimum_range, counter, scan, angle_min, angle_max, angle_increment)
+    #next check if this is the robot to be followed
+    size, objStart_ind, objEnd_ind  =  self.obj_point_range(minimum_range, counter, scan, angle_min, angle_max, angle_increment)
         
-        if size < 0.3 and size > 0.1  and (objStart_ind > 40) and (objEnd_ind < 595) : # of object is of correct size
-            self.followed_angle = angle_min + (counter * angle_increment) #gives the position of the object in radians
-            self.minimum_range = minimum_range
-```python
+    if size < 0.3 and size > 0.1  and (objStart_ind > 40) and (objEnd_ind < 595) : # of object is of correct size
+        self.followed_angle = angle_min + (counter * angle_increment) #gives the position of the object in radians
+        self.minimum_range = minimum_range
+```
 
 
 Block by block, the code works as follows:
@@ -135,7 +136,7 @@ First the point with minimum distance is found (along with it's index)
 size, objStart_ind, objEnd_ind  =  self.obj_point_range(minimum_range, counter, scan, angle_min, angle_max, angle_increment)
 ```
 
-Next, calculate the size of this point, as well as the indices within the scan of its start and end.
+Next, calculate the size of this point, as well as the indices within the scan of its start and end. obj_point_range details will be given further down. 
 
 ```python
 if size < 0.3 and size > 0.1  and (objStart_ind > 40) and (objEnd_ind < 595) : # of object is of correct size
@@ -144,3 +145,54 @@ if size < 0.3 and size > 0.1  and (objStart_ind > 40) and (objEnd_ind < 595) : #
 ```
 
 Lastly, if the object is the correct size (that of a robot) and does not overlap with the edges of the scan (which could mean the object is in fact larger) we update self.minimum_range and self.followed_angle. O/W the object is not a robot and continue on current trajectory.
+
+### Object Size Determination.
+The function obj_point_range is where we determine the actual size of an object (and whether there even is an object) based on it's apparent width and distance from the camera. 
+```python
+objStart = scan_coord
+objStart_dist = minimum_range
+last_seen = minimum_range
+
+for i in range(scan_coord, 1, -1):
+    if not math.isnan(scan[i]) and not math.isnan(scan[i-1]):
+        if abs(last_seen - scan[i - 1]) < self.image_recog_offset:
+            objEnd_dist = scan[i - 1]
+            objStart = i - 1
+            last_seen = scan[i-1]
+         else: #start of object found
+             break
+```
+
+First, start at the minimum point to the camera, then track right looking for a large enough difference in distance between two point (indicating the end of the object). Ignore nans as they are scattered throughout the scan and don't mean anything. 
+
+```python
+objEnd = scan_coord
+objEnd_dist = minimum_range
+last_seen = minimum_range
+
+for i in range(scan_coord, len(scan)-1, 1):
+    if not math.isnan(scan[i]) and not math.isnan(scan[i+1]):
+        if abs(last_seen - scan[i + 1]) < self.image_recog_offset:
+            objEnd_dist = scan[i + 1]
+            objEnd = i + 1
+            last_seen = scan[i + 1]
+
+        else: # end of object found
+            break
+```
+Now, scan left, looking for the end of the object.
+
+```python
+objStart_ind = objStart
+objEnd_ind = objEnd
+
+objStart = angle_min + objStart * angle_increment
+objEnd = angle_min + objEnd * angle_increment
+
+dist = ( objStart_dist + objEnd_dist) / 2 #avg dist away
+size = math.sin( abs(objStart - objEnd) / 2 ) * 2 * dist
+return size, objStart_ind, objEnd_ind
+```
+
+Lastly, find the angles in radians of the start and end of the object, as well as the average distance of it to calculate the actual size (using some trigonometry).
+
