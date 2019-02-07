@@ -146,7 +146,7 @@ if size < 0.3 and size > 0.1  and (objStart_ind > 40) and (objEnd_ind < 595) : #
 
 Lastly, if the object is the correct size (that of a robot) and does not overlap with the edges of the scan (which could mean the object is in fact larger) we update self.minimum_range and self.followed_angle. O/W the object is not a robot and continue on current trajectory.
 
-### Object Size Determination.
+### Object Size Determination
 The function obj_point_range is where we determine the actual size of an object (and whether there even is an object) based on it's apparent width and distance from the camera. 
 ```python
 objStart = scan_coord
