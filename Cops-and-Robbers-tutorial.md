@@ -66,17 +66,17 @@ while not rospy.is_shutdown():
                 if ( self.follow_distance - self.follow_distance_err ) > self.minimum_range: #Too close to followed object
       
                     # Compute the linear component of the movement
-                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #negative
+                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #negative speed as the desired minimum following range is less than the current distance
 
-                elif ( self.follow_distance + self.follow_distance_err ) < self.minimum_range:
+                elif ( self.follow_distance + self.follow_distance_err ) < self.minimum_range: # too close
                     self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #positive
 
-               
-                self.twist.angular.z =  self.followed_angle * self.angular_scale #compute angular speed
+                self.twist.angular.z =  self.followed_angle * self.angular_scale #compute angular speed, simply the angle of the tracked robot away from center in radians times some scarlar
              
             #Publish the movement command
             self.vel_pub.publish(self.twist)
 ```
 
+The code about is mostly self explanatory, if the follower robot is too close to the tracked robot, corrective action is taken by increasing or decreasing the linear speed. Note how '(self.minimum_range - self.follow_distance)' 
 
 
