@@ -51,7 +51,7 @@ The program starts in a sleeping state, use the 'Y' button on the logitech contr
 
 # 4. Concepts and Code
 ## 4.a. Cop Concept
-
+### Main Algorithm
 The main concept behind the follower state of the program is that it uses the laser scan to "see" the world around it, and takes action based on the scan. By differentiating between objects and their respective sizes, we are able to determine which objects within the scan are in fact another robot to be followed (if the calculated size is ~30 cm) or an obstacle otherwise.  
 
 The core execution code is below:
@@ -77,6 +77,21 @@ while not rospy.is_shutdown():
             self.vel_pub.publish(self.twist)
 ```
 
-The code about is mostly self explanatory, if the follower robot is too close to the tracked robot, corrective action is taken by increasing or decreasing the linear speed. Note how '(self.minimum_range - self.follow_distance)' 
+The code about is mostly self explanatory, if the follower robot is too close to the tracked robot, corrective action is taken by increasing or decreasing the linear speed. Note how (self.minimum_range - self.follow_distance) will automatically scale the speed to higher magnitude values when there is a large difference between the two values. Next we detail how self.minimum_range and self.followed_angle are determined.
+
+### Scan Callback
+
+The main code for the scan call back:
+```python
+def laser_callback(self,msg):
+    angle_min = msg.angle_min #minimum 
+    angle_max = msg.angle_max
+    angle_increment = msg.angle_increment
+
+    self.process_scan(msg.ranges, angle_min, angle_max, angle_increment)
+```
+
+
+
 
 
