@@ -49,4 +49,33 @@ Run the node
 
 The program starts in a sleeping state, use the 'Y' button on the logitech controller to change modes, a Red LED represents the mode robber, while a green LED represents cop. After you have selected a mode press 'A' on the logitech controller to begin the process. When you wish to quit pressing "B" will return the turtlebot to a sleeping state.
 
+# 4. Concepts and Code
+## 4.a. Cop Concept
+
+The main concept behind the follower state of the program is that it uses the laser scan to "see" the world around it, and takes action based on the scan. By differentiating between objects and their respective sizes, we are able to determine which objects within the scan are in fact another robot to be followed (if the calculated size is ~30 cm) or an obstacle otherwise.  
+
+The core execution code is below:
+'''
+while not rospy.is_shutdown():
+            if self.stop:
+                self.stop = 0
+                return 'Sleep'
+            # Check movement thresholds
+            if self.minimum_range != None:
+                if ( self.follow_distance - self.follow_distance_err ) > self.minimum_range: #Too close  to followed object
+      
+                    # Compute the linear component of the movement
+                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #negative
+
+                elif ( self.follow_distance + self.follow_distance_err ) < self.minimum_range:
+                    self.twist.linear.x = (self.minimum_range - self.follow_distance) * self.lin_x_scale #positive
+
+               
+                self.twist.angular.z =  self.followed_angle * self.angular_scale #compute angular speed
+             
+            #Publish the movement command
+            self.vel_pub.publish(self.twist)
+'''
+
+
 
