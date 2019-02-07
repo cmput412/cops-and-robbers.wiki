@@ -56,7 +56,7 @@ The main concept behind the follower state of the program is that it uses the la
 
 The core execution code is below:
 
-'''python
+```python
 while not rospy.is_shutdown():
             if self.stop:
                 self.stop = 0
@@ -76,7 +76,7 @@ while not rospy.is_shutdown():
              
             #Publish the movement command
             self.vel_pub.publish(self.twist)
-'''
+```
 
 
 
