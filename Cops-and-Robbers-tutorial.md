@@ -312,3 +312,5 @@ def execute(self, userdata):
 
         return 'Done'
 ```
+
+Click here to access the full code for [Cops and Robbers](https://github.com/cmput412/cops-and-robbers/blob/master/catkin_ws/src/cops_robbers/src/cop_and_robber.py)
