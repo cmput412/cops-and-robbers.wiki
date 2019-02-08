@@ -202,10 +202,39 @@ The main concept of the evader is to maneuver the world without collision in a w
 
 ### Scan Callback
 
-The Laser scan data is processed and the distance data infant of the robot is returned 
+The Laser scan data is processed and the distance data in front of the robot is returned 
 
 ```python
 def scan_callback(self, msg):
         self.g_range_ahead =  msg.ranges[len(msg.ranges)/2]
 
 ```
+
+### Start State
+
+The robber's initial state is a hardcoded maneuver which is used to throw off the tracking robot's sensors. This is done by slowly approaching the Cop and then making a 90 degree turn and accelerating horizontally through their line of sight.
+
+```python
+twist = Twist()
+            while state_change_time > rospy.Time.now():
+                if self.stop:
+                    self.stop = 0
+                    return 'Sleep'
+                twist.linear.x = -0.1
+                self.cmd_vel_pub.publish(twist)
+            twist.linear.x = 0
+            self.cmd_vel_pub.publish(twist)
+            state_change_time = rospy.Time.now() + rospy.Duration(5)
+            twist = Twist()
+            while state_change_time > rospy.Time.now():
+                twist.angular.z = pi/7
+                self.cmd_vel_pub.publish(twist)
+                if self.stop:
+                    self.stop = 0
+                    return 'Sleep'
+
+            twist = Twist()
+            self.cmd_vel_pub.publish(twist)
+
+
+            return 'BacktoForwardDriving'```
