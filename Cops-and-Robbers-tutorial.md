@@ -196,3 +196,4 @@ return size, objStart_ind, objEnd_ind
 
 Lastly, find the angles in radians of the start and end of the object, as well as the average distance of it to calculate the actual size (using some trigonometry).
 
+## 4.b Robber Concept
