@@ -197,3 +197,7 @@ return size, objStart_ind, objEnd_ind
 Lastly, find the angles in radians of the start and end of the object, as well as the average distance of it to calculate the actual size (using some trigonometry).
 
 ## 4.b Robber Concept
+
+The main concept of the evader is to maneuver the world without collision in a way that will disrupt a tracking robot. This is implemented through three states, a starting state, a driving state, and a turning state. Throughout all of these states Laser scan data is used to determine the distance too the objects infant of the robot.
+
+### Scan Callback
