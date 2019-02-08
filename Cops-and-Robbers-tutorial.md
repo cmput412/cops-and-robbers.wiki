@@ -238,3 +238,36 @@ twist = Twist()
 
 
             return 'BacktoForwardDriving'```
+
+### Turning state
+
+The turning state is fairly straightforward, essentially the robot randomly picks to turn left or right, after that the robot turns until it has enough space to comfortably drive forward again.
+
+```python
+def execute(self, userdata):
+        direction = numpy.random.randint(0,2) # 0 turn left, 1 turn right
+        rospy.loginfo('Executing state Turning')
+        state_change_time = rospy.Time.now() + rospy.Duration(5)
+
+        while not rospy.is_shutdown():
+
+            if self.stop:
+                self.stop = 0
+                return 'Sleep'
+
+            twist = Twist()
+            if direction == 0:
+                twist.angular.z = 2
+            else:
+                twist.angular.z = -2 
+                
+            rospy.loginfo(self.g_range_ahead)
+            rospy.loginfo(g_obstacle_stopping)
+            if (self.g_range_ahead > g_obstacle_stopping ):
+                return 'BacktoForwardDriving'
+
+            
+            self.cmd_vel_pub.publish(twist)
+            self.rate.sleep()
+
+        return 'Done'```
