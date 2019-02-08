@@ -201,3 +201,11 @@ Lastly, find the angles in radians of the start and end of the object, as well a
 The main concept of the evader is to maneuver the world without collision in a way that will disrupt a tracking robot. This is implemented through three states, a starting state, a driving state, and a turning state. Throughout all of these states Laser scan data is used to determine the distance too the objects infant of the robot.
 
 ### Scan Callback
+
+The Laser scan data is processed and the distance data infant of the robot is returned 
+
+```python
+def scan_callback(self, msg):
+        self.g_range_ahead =  msg.ranges[len(msg.ranges)/2]
+
+```
