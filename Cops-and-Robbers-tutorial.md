@@ -273,3 +273,42 @@ def execute(self, userdata):
 
         return 'Done'
 ```
+
+### Driving state
+
+The robber's driving state is a simple state that drives forward until an object appears within a specified range, once an object comes within range the turning state is triggered. If a mistake is made and the robot bumps into something, it is notified of the collision and reverses slightly before also entering the turning state.
+
+```python
+def execute(self, userdata):
+        g_obstacle_stopping = 1
+        rospy.loginfo('Executing state DrivingForward')
+        state_change_time = rospy.Time.now() + rospy.Duration(30)
+
+
+        while not rospy.is_shutdown():
+            if self.stop:
+                self.stop = 0
+                return 'Sleep'
+                
+            if self.hit:
+                twist = Twist()
+                twist.linear.x = -0.2
+                self.cmd_vel_pub.publish(twist)
+                time.sleep(1)
+                twist = Twist(0)
+                self.cmd_vel_pub.publiah(twist)
+                return 'Obstacle'
+
+
+            if (self.g_range_ahead < g_obstacle_stopping):
+                print(self.g_range_ahead, " ", g_obstacle_stopping)
+                return 'Obstacle'
+
+            twist = Twist()
+            twist.linear.x = 0.6
+
+            self.cmd_vel_pub.publish(twist)
+            self.rate.sleep()
+
+        return 'Done'
+```
